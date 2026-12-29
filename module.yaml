@@ -1,0 +1,38 @@
+name: e1000e
+load: e1000e.km
+depends:
+  - eth
+  - ip
+  - udp
+  - tcp
+match:
+  - bus: pci
+    vendor: 0x8086
+    device: 0x10d3
+    class: 0x02
+    subclass: 0x00
+  - bus: pci
+    vendor: 0x8086
+    device: 0x15d7
+    class: 0x02
+    subclass: 0x00
+  - bus: pci
+    vendor: 0x8086
+    device: 0x15d8
+    class: 0x02
+    subclass: 0x00
+  - bus: pci
+    vendor: 0x8086
+    device: 0x15df
+    class: 0x02
+    subclass: 0x00
+  - bus: pci
+    vendor: 0x8086
+    device: 0x156f
+    class: 0x02
+    subclass: 0x00
+  - bus: pci
+    vendor: 0x8086
+    device: 0x15b8
+    class: 0x02
+    subclass: 0x00
