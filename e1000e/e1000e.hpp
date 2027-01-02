@@ -30,7 +30,7 @@ using astia::e1000e::rx_descriptor;
 using astia::e1000e::tx_descriptor;
 using astia::mm::dma_buffer;
 
-using astia::hw::pci_mmio_region;
+using astia::hw::mmio_mapping;
 
 namespace astia::e1000e {
     enum class device_state : u32 {
@@ -74,7 +74,7 @@ class e1000e final : public astia::net::netdev, public astia::dev::irqable {
 
     astia::hw::pci_device*      _pci        = nullptr;
     bool                        _bus_master = false;
-    pci_mmio_region             _bar;
+    mmio_mapping                _bar;
     e1000e_regs                 _registers;
     dma_buffer                  _descriptor_dma;
     dma_buffer                  _rx_dma;
