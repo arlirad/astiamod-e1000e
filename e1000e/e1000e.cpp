@@ -394,13 +394,19 @@ int e1000e::probe(astia::hw::pci_device* device) {
         return -19;
     }
 
-    if (!enable_dma(device) || !_bar.acquire(*device, astia::e1000e::register_bar)) {
+    if (!enable_dma(device))
+        return -19;
+
+    auto mapping = device->bars[astia::e1000e::register_bar].map();
+    if (!mapping) {
         (void) disable_dma();
 
         _pci = nullptr;
 
         return -19;
     }
+
+    _bar = static_cast<astia::hw::mmio_mapping&&>(mapping.value);
 
     struct attach_rollback {
         e1000e& owner;
@@ -412,11 +418,11 @@ int e1000e::probe(astia::hw::pci_device* device) {
         }
     } guard{*this};
 
-    const u64 mapped = _bar.base();
-    if (mapped == 0)
+    auto* mapped = _bar.base();
+    if (mapped == nullptr)
         return -19;
 
-    _registers = e1000e_regs(reinterpret_cast<volatile u8*>(mapped));
+    _registers = e1000e_regs(static_cast<volatile u8*>(mapped));
 
     if (!_descriptor_dma.allocate(descriptor_pages, true, dma_physical_limit) ||
         !_rx_dma.allocate(rx_buffer_pages, true, dma_physical_limit)) {
@@ -572,7 +578,7 @@ unsigned e1000e::poll_completions() {
 }
 
 int e1000e::detach_process() {
-    if (state() == device_state::detached && !_bar)
+    if (state() == device_state::detached && !_bar.valid())
         return 0;
 
     if (state() != device_state::detached) {
